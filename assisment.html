@@ -1,0 +1,107 @@
+"use client";
+import React, { useEffect, useRef } from 'react';
+
+export default function HeroSection() {
+  const containerRef = useRef(null);
+  const carRef = useRef(null);
+  const headlineRef = useRef(null);
+
+  useEffect(() => {
+    // Dynamic import to prevent SSR errors
+    import("gsap").then((gsapModule) => {
+      const gsap = gsapModule.default;
+      import("gsap/ScrollTrigger").then((STModule) => {
+        const ScrollTrigger = STModule.ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. Initial Intro Animation
+        const tl = gsap.timeline();
+        tl.from(".char", {
+          y: 50,
+          opacity: 0,
+          stagger: 0.05,
+          duration: 0.8,
+          ease: "power3.out",
+        })
+        .from(".stat-item", {
+          opacity: 0,
+          y: 20,
+          stagger: 0.1
+        }, "-=0.4");
+
+        // 2. The Scroll Animation
+        // This pins the section and moves the car as you scroll
+        gsap.to(carRef.current, {
+          x: -400, // Moves the car left
+          scale: 1.1,
+          rotate: -2,
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "+=150%", // Length of the scroll effect
+            scrub: 1,      // Smooth transition
+            pin: true,     // Keeps the section fixed
+            anticipatePin: 1,
+          },
+        });
+      });
+    });
+  }, []);
+
+  const headline = "W E L C O M E I T Z F I Z Z";
+
+  return (
+    <div className="bg-black text-white font-sans">
+      {/* SECTION 1: ANIMATED HERO */}
+      <section 
+        ref={containerRef} 
+        className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden"
+      >
+        {/* Background Decorative Text */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+          <h2 className="text-[25vw] font-black italic">FIZZ</h2>
+        </div>
+
+        {/* Headline */}
+        <h1 ref={headlineRef} className="z-10 text-4xl md:text-6xl font-bold tracking-[0.5em] mb-12">
+          {headline.split("").map((char, i) => (
+            <span key={i} className="char inline-block">
+              {char === " " ? "\u00A0" : char}
+            </span>
+          ))}
+        </h1>
+
+        {/* Car Image - Using a placeholder high-end car */}
+        <div className="z-20 w-full max-w-4xl px-10">
+          <img 
+            ref={carRef}
+            src="https://cyberpunk-car-animation.vercel.app/car.png" 
+            alt="Car"
+            className="w-full h-auto object-contain drop-shadow-[0_20px_50px_rgba(255,255,255,0.2)]"
+          />
+        </div>
+
+        {/* Stats Section */}
+        <div className="absolute bottom-12 z-30 flex gap-12">
+          <Stat value="100%" label="PURE POWER" />
+          <Stat value="0.0" label="EMISSIONS" />
+          <Stat value="800hp" label="ENGINE" />
+        </div>
+      </section>
+
+      {/* SECTION 2: CONTENT (Required to enable scrolling) */}
+      <section className="h-screen bg-zinc-900 flex items-center justify-center">
+        <p className="text-zinc-500 tracking-widest uppercase">Scroll Back Up to Replay</p>
+      </section>
+    </div>
+  );
+}
+
+function Stat({ value, label }) {
+  return (
+    <div className="stat-item text-center">
+      <div className="text-3xl font-black text-white">{value}</div>
+      <div className="text-[10px] tracking-[0.3em] text-zinc-500 uppercase mt-1">{label}</div>
+    </div>
+  );
+}
